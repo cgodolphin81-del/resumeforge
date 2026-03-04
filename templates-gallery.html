@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Templates Gallery — ResumeForge</title>
+  <meta name="description" content="Browse 6 professional resume templates. Classic, Modern, Minimal, Creative, Executive, and Technical designs — all free.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .gallery-hero { text-align:center; padding:3rem 1.5rem 2rem; background:linear-gradient(135deg,#e0e7ff 0%,#fff 100%); }
+    .gallery-hero h1 { font-size:2.2rem; font-weight:800; color:var(--grey-900); margin-bottom:.5rem; }
+    .gallery-hero p { color:var(--grey-500); max-width:520px; margin:0 auto; }
+    .gallery-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:1.5rem; max-width:1200px; margin:2rem auto; padding:0 1.5rem 3rem; }
+    .tpl-card { background:#fff; border:1px solid var(--grey-200); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); transition:.3s; }
+    .tpl-card:hover { box-shadow:var(--shadow-lg); transform:translateY(-3px); }
+    .tpl-preview { height:420px; padding:20px; background:var(--grey-50); overflow:hidden; font-size:8px; line-height:1.4; position:relative; }
+    .tpl-preview .cv-mini { background:#fff; width:100%; height:100%; padding:16px; border:1px solid var(--grey-200); border-radius:4px; overflow:hidden; }
+    .tpl-info { padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; }
+    .tpl-info h3 { font-size:1rem; font-weight:700; color:var(--grey-800); }
+    .tpl-info p { font-size:.78rem; color:var(--grey-400); }
+    .tpl-info button { padding:.5rem 1.2rem; border-radius:var(--radius); border:none; background:var(--primary); color:#fff; font-weight:600; font-size:.82rem; cursor:pointer; white-space:nowrap; }
+    .tpl-info button:hover { background:var(--primary-dark); }
+
+    /* Mini CV styles */
+    .cv-mini h2 { font-size:12px; margin-bottom:2px; }
+    .cv-mini .contact { font-size:6.5px; color:#666; margin-bottom:6px; }
+    .cv-mini .section-title { font-size:8px; font-weight:700; border-bottom:1px solid #ddd; padding-bottom:2px; margin:6px 0 3px; text-transform:uppercase; letter-spacing:.5px; }
+    .cv-mini .entry { margin-bottom:4px; }
+    .cv-mini .entry .role { font-weight:600; font-size:7.5px; }
+    .cv-mini .entry .meta { font-size:6.5px; color:#888; }
+    .cv-mini .entry .desc { font-size:6.5px; color:#555; }
+    .cv-mini .skills-list { font-size:6.5px; color:#555; }
+
+    /* Template variants */
+    .tpl-modern .cv-mini { font-family:sans-serif; }
+    .tpl-modern .cv-mini h2 { color:#1a56db; }
+    .tpl-modern .cv-mini .section-title { color:#1a56db; border-color:#1a56db; }
+
+    .tpl-minimal .cv-mini { font-family:Georgia,serif; }
+    .tpl-minimal .cv-mini .section-title { border:none; font-style:italic; text-transform:none; }
+
+    .tpl-creative .cv-mini { position:relative; }
+    .tpl-creative .cv-mini::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:linear-gradient(180deg,#8b5cf6,#ec4899); border-radius:2px; }
+    .tpl-creative .cv-mini { padding-left:12px!important; }
+    .tpl-creative .cv-mini h2 { color:#8b5cf6; }
+    .tpl-creative .cv-mini .section-title { color:#8b5cf6; border-color:#e9d5ff; }
+
+    .tpl-executive .cv-mini { border:2px solid #1e293b; }
+    .tpl-executive .cv-mini h2 { text-align:center; font-size:13px; letter-spacing:1px; text-transform:uppercase; }
+    .tpl-executive .cv-mini .contact { text-align:center; }
+    .tpl-executive .cv-mini .section-title { text-align:center; border-bottom:2px solid #1e293b; }
+
+    .tpl-technical .cv-mini { font-family:'Courier New',monospace; }
+    .tpl-technical .cv-mini .section-title { background:#f1f5f9; padding:2px 4px; border:none; border-radius:2px; }
+
+    @media(max-width:600px) { .gallery-grid { grid-template-columns:1fr; } .gallery-hero h1 { font-size:1.6rem; } }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      ResumeForge
+    </a>
+    <nav>
+      <a href="/">Builder</a>
+      <a href="upload.html">Upload CV</a>
+      <a href="scan.html">Scan CV</a>
+      <a href="templates-gallery.html" style="color:var(--primary);font-weight:700;">Templates</a>
+      <a href="tips.html">Tips</a>
+    </nav>
+  </header>
+
+  <section class="gallery-hero">
+    <h1>🎨 Resume Template Gallery</h1>
+    <p>Choose from 6 professionally designed templates. Each is ATS-friendly and fully customizable.</p>
+  </section>
+
+  <div class="gallery-grid" id="gallery"></div>
+
+  <script>
+    const sampleData = {
+      name: 'Alexandra Chen',
+      contact: 'alex.chen@email.com  •  (555) 123-4567  •  San Francisco, CA',
+      summary: 'Senior software engineer with 8+ years building scalable web applications. Expert in React, Node.js, and cloud architecture.',
+      experience: [
+        { role: 'Senior Software Engineer', company: 'TechCorp Inc.', dates: 'Jan 2021 – Present', desc: 'Led team of 6 engineers building microservices platform. Reduced deploy time by 60%.' },
+        { role: 'Software Engineer', company: 'StartupXYZ', dates: 'Mar 2018 – Dec 2020', desc: 'Built real-time data pipeline processing 2M events/day. Improved system uptime to 99.9%.' },
+      ],
+      education: { degree: 'B.S. Computer Science', school: 'UC Berkeley', dates: '2013 – 2017' },
+      skills: 'JavaScript, TypeScript, React, Node.js, Python, AWS, Docker, PostgreSQL, GraphQL',
+    };
+
+    const templates = [
+      { id:'classic', name:'Classic', desc:'Clean and traditional — works everywhere', cls:'' },
+      { id:'modern', name:'Modern', desc:'Bold colors and contemporary layout', cls:'tpl-modern' },
+      { id:'minimal', name:'Minimal', desc:'Elegant simplicity with serif typography', cls:'tpl-minimal' },
+      { id:'creative', name:'Creative', desc:'Vibrant accent bar with gradient flair', cls:'tpl-creative' },
+      { id:'executive', name:'Executive', desc:'Commanding presence for senior roles', cls:'tpl-executive' },
+      { id:'technical', name:'Technical', desc:'Monospace style for engineers & devs', cls:'tpl-technical' },
+    ];
+
+    const gallery = document.getElementById('gallery');
+
+    templates.forEach(tpl => {
+      const d = sampleData;
+      gallery.innerHTML += `
+        <div class="tpl-card">
+          <div class="tpl-preview ${tpl.cls}">
+            <div class="cv-mini">
+              <h2>${d.name}</h2>
+              <div class="contact">${d.contact}</div>
+              <div class="section-title">Summary</div>
+              <div class="desc">${d.summary}</div>
+              <div class="section-title">Experience</div>
+              ${d.experience.map(e => `
+                <div class="entry">
+                  <div class="role">${e.role} — ${e.company}</div>
+                  <div class="meta">${e.dates}</div>
+                  <div class="desc">${e.desc}</div>
+                </div>
+              `).join('')}
+              <div class="section-title">Education</div>
+              <div class="entry">
+                <div class="role">${d.education.degree}</div>
+                <div class="meta">${d.education.school} | ${d.education.dates}</div>
+              </div>
+              <div class="section-title">Skills</div>
+              <div class="skills-list">${d.skills}</div>
+            </div>
+          </div>
+          <div class="tpl-info">
+            <div><h3>${tpl.name}</h3><p>${tpl.desc}</p></div>
+            <button onclick="useTpl('${tpl.id}')">Use This Template</button>
+          </div>
+        </div>`;
+    });
+
+    function useTpl(id) {
+      localStorage.setItem('resumeforge_template', id);
+      window.location.href = '/';
+    }
+  </script>
+</body>
+</html>

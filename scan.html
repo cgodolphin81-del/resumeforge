@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan & Digitize Your CV — ResumeForge</title>
+  <meta name="description" content="Scan a printed CV using your camera or upload a photo. OCR extracts text and transforms it into a professional digital resume.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .scan-hero { text-align:center; padding:3rem 1.5rem 2rem; background:linear-gradient(135deg,#fef3c7 0%,#fff 100%); }
+    .scan-hero h1 { font-size:2.2rem; font-weight:800; color:var(--grey-900); margin-bottom:.5rem; }
+    .scan-hero p { color:var(--grey-500); max-width:520px; margin:0 auto; }
+    .scan-container { max-width:800px; margin:2rem auto; padding:0 1.5rem 3rem; }
+    .scan-options { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:2rem; }
+    @media(max-width:600px) { .scan-options { grid-template-columns:1fr; } .scan-hero h1 { font-size:1.6rem; } }
+    .scan-card { background:#fff; border:2px solid var(--grey-200); border-radius:16px; padding:2rem; text-align:center; cursor:pointer; transition:.3s; position:relative; }
+    .scan-card:hover { border-color:var(--primary); box-shadow:var(--shadow-lg); }
+    .scan-card svg { width:48px; height:48px; color:var(--primary); margin-bottom:1rem; }
+    .scan-card h3 { font-size:1rem; color:var(--grey-800); margin-bottom:.3rem; }
+    .scan-card p { font-size:.82rem; color:var(--grey-400); }
+    .scan-card input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+    #cameraSection { display:none; margin-bottom:2rem; }
+    #cameraSection video { width:100%; max-width:500px; border-radius:var(--radius); border:2px solid var(--grey-200); }
+    #cameraSection canvas { display:none; }
+    .cam-controls { margin-top:1rem; display:flex; gap:.75rem; justify-content:center; }
+    .cam-controls button { padding:.6rem 1.5rem; border-radius:var(--radius); border:none; font-weight:600; cursor:pointer; }
+    .progress-area { margin:1.5rem 0; display:none; }
+    .progress-area .bar { height:8px; background:var(--grey-200); border-radius:4px; overflow:hidden; }
+    .progress-area .fill { height:100%; background:#f59e0b; width:0%; transition:width .3s; }
+    .progress-area .status { font-size:.85rem; color:var(--grey-500); margin-top:.5rem; }
+    .result-area { display:none; }
+    .result-area textarea { width:100%; height:250px; font-family:monospace; font-size:.82rem; border:1px solid var(--grey-200); border-radius:var(--radius); padding:.75rem; resize:vertical; margin-bottom:1rem; }
+    .result-area .actions { display:flex; gap:.75rem; }
+    .result-area .actions button { padding:.6rem 1.3rem; border-radius:var(--radius); border:none; font-weight:600; cursor:pointer; font-size:.85rem; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-primary:hover { background:var(--primary-dark); }
+    .btn-secondary { background:var(--grey-100); color:var(--grey-700); border:1px solid var(--grey-200)!important; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      ResumeForge
+    </a>
+    <nav>
+      <a href="/">Builder</a>
+      <a href="upload.html">Upload CV</a>
+      <a href="scan.html" style="color:var(--primary);font-weight:700;">Scan CV</a>
+      <a href="templates-gallery.html">Templates</a>
+      <a href="tips.html">Tips</a>
+    </nav>
+  </header>
+
+  <section class="scan-hero">
+    <h1>📸 Scan & Digitize Your CV</h1>
+    <p>Take a photo of a printed resume or upload an image — our OCR engine will extract the text and transform it into a beautiful digital CV.</p>
+  </section>
+
+  <div class="scan-container">
+    <div class="scan-options">
+      <div class="scan-card" id="uploadCard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        <h3>Upload Image</h3>
+        <p>JPG, PNG, BMP, WEBP, TIFF</p>
+        <input type="file" id="imageInput" accept="image/*">
+      </div>
+      <div class="scan-card" onclick="startCamera()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <h3>Use Camera</h3>
+        <p>Take a photo with your device camera</p>
+      </div>
+    </div>
+
+    <!-- Camera -->
+    <div id="cameraSection">
+      <video id="cameraVideo" autoplay playsinline></video>
+      <canvas id="cameraCanvas"></canvas>
+      <div class="cam-controls">
+        <button class="btn-primary" onclick="capturePhoto()">📸 Capture</button>
+        <button class="btn-secondary" onclick="stopCamera()">✕ Close</button>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-area" id="progressArea">
+      <div class="bar"><div class="fill" id="ocrFill"></div></div>
+      <div class="status" id="ocrStatus">Initializing OCR...</div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-area" id="resultArea">
+      <h3 style="font-size:1rem;margin-bottom:.75rem;color:var(--grey-700);">✅ Extracted Text — Review & Continue</h3>
+      <textarea id="ocrText"></textarea>
+      <div class="actions">
+        <button class="btn-primary" onclick="sendToUpload()">🔄 Parse & Transform</button>
+        <button class="btn-secondary" onclick="copyText()">📋 Copy Text</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="upload.js"></script>
+  <script>
+    let cameraStream = null;
+
+    document.getElementById('imageInput').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      if (file) await processImage(file);
+    });
+
+    async function processImage(file) {
+      const pa = document.getElementById('progressArea');
+      const fill = document.getElementById('ocrFill');
+      const status = document.getElementById('ocrStatus');
+      pa.style.display = 'block';
+      document.getElementById('resultArea').style.display = 'none';
+
+      try {
+        const text = await FileHandler.extractFromImage(file, msg => {
+          status.textContent = msg;
+          const pct = msg.match(/(\d+)%/);
+          if (pct) fill.style.width = pct[1] + '%';
+        });
+        fill.style.width = '100%';
+        status.textContent = 'OCR complete!';
+        document.getElementById('ocrText').value = text;
+        document.getElementById('resultArea').style.display = 'block';
+      } catch (err) {
+        status.textContent = '❌ ' + err.message;
+      }
+    }
+
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1920 } }
+        });
+        cameraStream = stream;
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = stream;
+        document.getElementById('cameraSection').style.display = 'block';
+      } catch (err) {
+        alert('Camera access denied or unavailable: ' + err.message);
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+      document.getElementById('cameraSection').style.display = 'none';
+    }
+
+    async function capturePhoto() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('cameraCanvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      stopCamera();
+      canvas.toBlob(async blob => {
+        const file = new File([blob], 'capture.png', { type: 'image/png' });
+        await processImage(file);
+      }, 'image/png');
+    }
+
+    function sendToUpload() {
+      const text = document.getElementById('ocrText').value;
+      localStorage.setItem('resumeforge_scanned_text', text);
+      window.location.href = 'upload.html#scanned';
+    }
+
+    function copyText() {
+      navigator.clipboard.writeText(document.getElementById('ocrText').value);
+      alert('Copied to clipboard!');
+    }
+
+    // Check for scanned text on upload page
+    if (window.location.hash === '#scanned') {
+      const text = localStorage.getItem('resumeforge_scanned_text');
+      if (text) {
+        localStorage.removeItem('resumeforge_scanned_text');
+        // Will be handled by upload.html
+      }
+    }
+  </script>
+</body>
+</html>

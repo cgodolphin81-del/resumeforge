@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload & Transform Your CV — ResumeForge</title>
+  <meta name="description" content="Upload your existing CV in PDF, DOCX, or image format. ResumeForge will parse it and let you transform it into a beautiful new resume.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .upload-hero { text-align:center; padding:3rem 1.5rem 2rem; background:linear-gradient(135deg,#dbeafe 0%,#fff 100%); }
+    .upload-hero h1 { font-size:2.2rem; font-weight:800; color:var(--grey-900); margin-bottom:.5rem; }
+    .upload-hero p { color:var(--grey-500); max-width:520px; margin:0 auto; }
+
+    .upload-container { max-width:900px; margin:2rem auto; padding:0 1.5rem 3rem; }
+
+    .drop-zone { border:2.5px dashed var(--grey-300); border-radius:16px; padding:3rem 2rem; text-align:center; cursor:pointer; transition:.3s; background:#fff; position:relative; }
+    .drop-zone:hover, .drop-zone.drag-over { border-color:var(--primary); background:var(--primary-light); }
+    .drop-zone svg { width:48px; height:48px; color:var(--grey-400); margin-bottom:1rem; }
+    .drop-zone.drag-over svg { color:var(--primary); }
+    .drop-zone h3 { font-size:1.1rem; color:var(--grey-700); margin-bottom:.3rem; }
+    .drop-zone p { font-size:.85rem; color:var(--grey-400); }
+    .drop-zone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+
+    .formats { display:flex; gap:.5rem; justify-content:center; margin-top:.75rem; flex-wrap:wrap; }
+    .formats span { background:var(--grey-100); border:1px solid var(--grey-200); border-radius:6px; padding:.2rem .6rem; font-size:.75rem; font-weight:600; color:var(--grey-500); }
+
+    .progress-bar { margin:1.5rem 0; display:none; }
+    .progress-bar .bar { height:6px; background:var(--grey-200); border-radius:3px; overflow:hidden; }
+    .progress-bar .fill { height:100%; background:var(--primary); width:0%; transition:width .3s; }
+    .progress-bar .status { font-size:.82rem; color:var(--grey-500); margin-top:.4rem; }
+
+    .raw-text-box { display:none; margin:1.5rem 0; }
+    .raw-text-box textarea { width:100%; height:200px; font-family:monospace; font-size:.8rem; border:1px solid var(--grey-200); border-radius:var(--radius); padding:.75rem; resize:vertical; }
+    .raw-text-box label { font-weight:600; font-size:.85rem; color:var(--grey-600); display:block; margin-bottom:.4rem; }
+
+    .action-row { display:flex; gap:.75rem; margin:1rem 0; flex-wrap:wrap; }
+    .action-row button { padding:.65rem 1.3rem; border-radius:var(--radius); border:none; font-weight:600; font-size:.85rem; cursor:pointer; transition:.2s; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-primary:hover { background:var(--primary-dark); }
+    .btn-secondary { background:var(--grey-100); color:var(--grey-700); border:1px solid var(--grey-200) !important; }
+    .btn-secondary:hover { background:var(--grey-200); }
+    .btn-ai { background:linear-gradient(135deg,#8b5cf6,#6366f1); color:#fff; }
+    .btn-ai:hover { opacity:.9; }
+
+    .ai-key-row { display:none; align-items:center; gap:.5rem; margin:.75rem 0; }
+    .ai-key-row input { flex:1; padding:.5rem .75rem; border:1px solid var(--grey-200); border-radius:var(--radius); font-size:.82rem; }
+
+    .parsed-result { display:none; margin-top:2rem; }
+    .parsed-section { background:#fff; border:1px solid var(--grey-200); border-radius:var(--radius); margin-bottom:1rem; overflow:hidden; }
+    .parsed-section h3 { padding:.75rem 1rem; background:var(--grey-50); border-bottom:1px solid var(--grey-200); font-size:.9rem; color:var(--grey-700); display:flex; align-items:center; gap:.5rem; }
+    .parsed-section .fields { padding:1rem; }
+    .field-row { display:grid; grid-template-columns:120px 1fr; gap:.5rem; align-items:center; margin-bottom:.5rem; }
+    .field-row label { font-size:.8rem; font-weight:600; color:var(--grey-500); }
+    .field-row input, .field-row textarea { width:100%; padding:.45rem .65rem; border:1px solid var(--grey-200); border-radius:6px; font-size:.85rem; font-family:inherit; }
+    .field-row textarea { min-height:60px; resize:vertical; }
+
+    .exp-card, .edu-card { background:var(--grey-50); border:1px solid var(--grey-200); border-radius:var(--radius); padding:1rem; margin-bottom:.75rem; }
+    .exp-card h4, .edu-card h4 { font-size:.85rem; color:var(--grey-600); margin-bottom:.5rem; }
+
+    .chips { display:flex; flex-wrap:wrap; gap:.4rem; padding:.5rem 1rem 1rem; }
+    .chip { background:var(--primary-light); color:var(--primary-dark); border-radius:20px; padding:.25rem .7rem; font-size:.78rem; font-weight:500; }
+
+    .template-select { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:1rem; margin:1rem 0; }
+    .template-opt { border:2px solid var(--grey-200); border-radius:var(--radius); padding:1rem; text-align:center; cursor:pointer; transition:.2s; }
+    .template-opt:hover, .template-opt.active { border-color:var(--primary); background:var(--primary-light); }
+    .template-opt .tname { font-weight:600; font-size:.85rem; color:var(--grey-700); }
+
+    .export-section { display:none; margin-top:1.5rem; text-align:center; }
+    .export-section button { padding:.8rem 2.5rem; font-size:1rem; }
+
+    @media(max-width:600px) {
+      .field-row { grid-template-columns:1fr; }
+      .upload-hero h1 { font-size:1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      ResumeForge
+    </a>
+    <nav>
+      <a href="/">Builder</a>
+      <a href="upload.html" style="color:var(--primary);font-weight:700;">Upload CV</a>
+      <a href="scan.html">Scan CV</a>
+      <a href="templates-gallery.html">Templates</a>
+      <a href="tips.html">Tips</a>
+    </nav>
+  </header>
+
+  <section class="upload-hero">
+    <h1>Upload & Transform Your CV</h1>
+    <p>Drop your existing resume in any format — PDF, DOCX, or image — and we'll parse it, let you edit, and export a beautiful new version.</p>
+  </section>
+
+  <div class="upload-container">
+    <!-- Drop Zone -->
+    <div class="drop-zone" id="dropZone">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <h3>Drag & drop your CV here</h3>
+      <p>or click to browse files</p>
+      <div class="formats">
+        <span>PDF</span><span>DOCX</span><span>PNG</span><span>JPG</span><span>TXT</span>
+      </div>
+      <input type="file" id="fileInput" accept=".pdf,.docx,.doc,.txt,.png,.jpg,.jpeg,.webp,.bmp,.tiff">
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-bar" id="progressBar">
+      <div class="bar"><div class="fill" id="progressFill"></div></div>
+      <div class="status" id="progressStatus">Preparing...</div>
+    </div>
+
+    <!-- Raw Text -->
+    <div class="raw-text-box" id="rawTextBox">
+      <label>📄 Extracted Text (editable — fix any OCR/extraction errors before parsing)</label>
+      <textarea id="rawText"></textarea>
+      <div class="action-row">
+        <button class="btn-primary" onclick="doParse()">🔍 Parse Resume</button>
+        <button class="btn-ai" onclick="toggleAI()">✨ Parse with AI</button>
+        <button class="btn-secondary" onclick="document.getElementById('rawText').value=''; resetUI()">Clear</button>
+      </div>
+      <div class="ai-key-row" id="aiKeyRow">
+        <input type="password" id="geminiKey" placeholder="Paste your Gemini API key...">
+        <button class="btn-ai" onclick="doAIParse()">Parse with Gemini</button>
+      </div>
+    </div>
+
+    <!-- Parsed Result -->
+    <div class="parsed-result" id="parsedResult">
+      <h2 style="font-size:1.3rem;margin-bottom:1rem;color:var(--grey-800);">✅ Parsed Resume — Edit & Export</h2>
+
+      <!-- Personal Info -->
+      <div class="parsed-section">
+        <h3>👤 Personal Information</h3>
+        <div class="fields">
+          <div class="field-row"><label>Full Name</label><input id="p-name" type="text"></div>
+          <div class="field-row"><label>Email</label><input id="p-email" type="email"></div>
+          <div class="field-row"><label>Phone</label><input id="p-phone" type="tel"></div>
+          <div class="field-row"><label>Address</label><input id="p-address" type="text"></div>
+          <div class="field-row"><label>LinkedIn</label><input id="p-linkedin" type="text"></div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="parsed-section">
+        <h3>📝 Professional Summary</h3>
+        <div class="fields">
+          <div class="field-row" style="grid-template-columns:1fr"><textarea id="p-summary" rows="3"></textarea></div>
+        </div>
+      </div>
+
+      <!-- Experience -->
+      <div class="parsed-section">
+        <h3>💼 Work Experience</h3>
+        <div class="fields" id="expFields"></div>
+      </div>
+
+      <!-- Education -->
+      <div class="parsed-section">
+        <h3>🎓 Education</h3>
+        <div class="fields" id="eduFields"></div>
+      </div>
+
+      <!-- Skills -->
+      <div class="parsed-section">
+        <h3>🛠️ Skills</h3>
+        <div class="chips" id="skillChips"></div>
+        <div class="fields">
+          <div class="field-row" style="grid-template-columns:1fr">
+            <input id="p-skills" type="text" placeholder="Comma-separated skills (edit freely)">
+          </div>
+        </div>
+      </div>
+
+      <!-- Certifications -->
+      <div class="parsed-section">
+        <h3>📜 Certifications</h3>
+        <div class="fields">
+          <div class="field-row" style="grid-template-columns:1fr">
+            <textarea id="p-certs" rows="2" placeholder="One per line"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Languages -->
+      <div class="parsed-section">
+        <h3>🌐 Languages</h3>
+        <div class="fields">
+          <div class="field-row" style="grid-template-columns:1fr">
+            <input id="p-langs" type="text" placeholder="Comma-separated languages">
+          </div>
+        </div>
+      </div>
+
+      <!-- Template Select & Export -->
+      <div class="parsed-section">
+        <h3>🎨 Choose a Template</h3>
+        <div class="template-select" id="templateSelect">
+          <div class="template-opt active" data-tpl="classic" onclick="selectTpl(this)"><div class="tname">Classic</div></div>
+          <div class="template-opt" data-tpl="modern" onclick="selectTpl(this)"><div class="tname">Modern</div></div>
+          <div class="template-opt" data-tpl="minimal" onclick="selectTpl(this)"><div class="tname">Minimal</div></div>
+          <div class="template-opt" data-tpl="creative" onclick="selectTpl(this)"><div class="tname">Creative</div></div>
+          <div class="template-opt" data-tpl="executive" onclick="selectTpl(this)"><div class="tname">Executive</div></div>
+          <div class="template-opt" data-tpl="technical" onclick="selectTpl(this)"><div class="tname">Technical</div></div>
+        </div>
+      </div>
+
+      <div class="export-section" id="exportSection" style="display:block;">
+        <button class="btn-primary" onclick="openInBuilder()" style="margin-right:.5rem;">📝 Open in Builder</button>
+        <button class="btn-primary" onclick="exportPDF()">📥 Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="parser.js"></script>
+  <script src="upload.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    let currentParsed = null;
+    let selectedTemplate = 'classic';
+
+    FileHandler.setupDropZone(dropZone, handleFile);
+    fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+    async function handleFile(file) {
+      const pb = document.getElementById('progressBar');
+      const fill = document.getElementById('progressFill');
+      const status = document.getElementById('progressStatus');
+      pb.style.display = 'block';
+      fill.style.width = '10%';
+
+      try {
+        const text = await FileHandler.extractText(file, msg => {
+          status.textContent = msg;
+          const pct = parseInt(fill.style.width) || 10;
+          fill.style.width = Math.min(pct + 15, 90) + '%';
+        });
+        fill.style.width = '100%';
+        status.textContent = 'Text extracted successfully!';
+        document.getElementById('rawText').value = text;
+        document.getElementById('rawTextBox').style.display = 'block';
+      } catch (err) {
+        status.textContent = '❌ ' + err.message;
+        fill.style.width = '100%';
+        fill.style.background = 'var(--danger)';
+      }
+    }
+
+    function doParse() {
+      const text = document.getElementById('rawText').value;
+      if (!text.trim()) return alert('No text to parse!');
+      currentParsed = CVParser.parseRawText(text);
+      displayParsed(currentParsed);
+    }
+
+    function toggleAI() {
+      const row = document.getElementById('aiKeyRow');
+      row.style.display = row.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    async function doAIParse() {
+      const key = document.getElementById('geminiKey').value.trim();
+      if (!key) return alert('Please enter your Gemini API key');
+      const text = document.getElementById('rawText').value;
+      if (!text.trim()) return alert('No text to parse!');
+      try {
+        document.getElementById('aiKeyRow').querySelector('button').textContent = 'Parsing...';
+        currentParsed = await CVParser.parseWithAI(text, key);
+        displayParsed(currentParsed);
+      } catch (err) {
+        alert('AI parsing failed: ' + err.message);
+      } finally {
+        document.getElementById('aiKeyRow').querySelector('button').textContent = 'Parse with Gemini';
+      }
+    }
+
+    function displayParsed(data) {
+      document.getElementById('parsedResult').style.display = 'block';
+      const pi = data.personalInfo || {};
+      document.getElementById('p-name').value = pi.name || '';
+      document.getElementById('p-email').value = pi.email || '';
+      document.getElementById('p-phone').value = pi.phone || '';
+      document.getElementById('p-address').value = pi.address || '';
+      document.getElementById('p-linkedin').value = pi.linkedin || '';
+      document.getElementById('p-summary').value = data.summary || '';
+
+      // Experience
+      const expDiv = document.getElementById('expFields');
+      expDiv.innerHTML = '';
+      (data.experience || []).forEach((exp, i) => {
+        expDiv.innerHTML += `<div class="exp-card">
+          <h4>Position ${i+1}</h4>
+          <div class="field-row"><label>Role</label><input class="exp-role" value="${esc(exp.role)}"></div>
+          <div class="field-row"><label>Company</label><input class="exp-company" value="${esc(exp.company)}"></div>
+          <div class="field-row"><label>Dates</label><input class="exp-dates" value="${esc(exp.dates)}"></div>
+          <div class="field-row"><label>Details</label><textarea class="exp-bullets" rows="3">${esc((exp.bullets||[]).join('\n'))}</textarea></div>
+        </div>`;
+      });
+
+      // Education
+      const eduDiv = document.getElementById('eduFields');
+      eduDiv.innerHTML = '';
+      (data.education || []).forEach((edu, i) => {
+        eduDiv.innerHTML += `<div class="edu-card">
+          <h4>Education ${i+1}</h4>
+          <div class="field-row"><label>Institution</label><input class="edu-inst" value="${esc(edu.institution)}"></div>
+          <div class="field-row"><label>Degree</label><input class="edu-degree" value="${esc(edu.degree)}"></div>
+          <div class="field-row"><label>Dates</label><input class="edu-dates" value="${esc(edu.dates)}"></div>
+        </div>`;
+      });
+
+      // Skills
+      const skills = data.skills || [];
+      document.getElementById('skillChips').innerHTML = skills.map(s => `<span class="chip">${esc(s)}</span>`).join('');
+      document.getElementById('p-skills').value = skills.join(', ');
+
+      document.getElementById('p-certs').value = (data.certifications || []).join('\n');
+      document.getElementById('p-langs').value = (data.languages || []).join(', ');
+
+      document.getElementById('parsedResult').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function esc(s) { return (s||'').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
+    function selectTpl(el) {
+      document.querySelectorAll('.template-opt').forEach(e => e.classList.remove('active'));
+      el.classList.add('active');
+      selectedTemplate = el.dataset.tpl;
+    }
+
+    function gatherData() {
+      return {
+        personalInfo: {
+          name: document.getElementById('p-name').value,
+          email: document.getElementById('p-email').value,
+          phone: document.getElementById('p-phone').value,
+          address: document.getElementById('p-address').value,
+          linkedin: document.getElementById('p-linkedin').value,
+        },
+        summary: document.getElementById('p-summary').value,
+        experience: [...document.querySelectorAll('.exp-card')].map(card => ({
+          role: card.querySelector('.exp-role').value,
+          company: card.querySelector('.exp-company').value,
+          dates: card.querySelector('.exp-dates').value,
+          bullets: card.querySelector('.exp-bullets').value.split('\n').filter(Boolean),
+        })),
+        education: [...document.querySelectorAll('.edu-card')].map(card => ({
+          institution: card.querySelector('.edu-inst').value,
+          degree: card.querySelector('.edu-degree').value,
+          dates: card.querySelector('.edu-dates').value,
+        })),
+        skills: document.getElementById('p-skills').value.split(',').map(s=>s.trim()).filter(Boolean),
+        certifications: document.getElementById('p-certs').value.split('\n').filter(Boolean),
+        languages: document.getElementById('p-langs').value.split(',').map(s=>s.trim()).filter(Boolean),
+      };
+    }
+
+    function openInBuilder() {
+      const data = gatherData();
+      localStorage.setItem('resumeforge_imported', JSON.stringify(data));
+      localStorage.setItem('resumeforge_template', selectedTemplate);
+      window.location.href = '/';
+    }
+
+    function exportPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const data = gatherData();
+      let y = 20;
+      const lm = 20;
+
+      doc.setFontSize(20);
+      doc.setFont(undefined, 'bold');
+      doc.text(data.personalInfo.name || 'Your Name', lm, y); y += 8;
+
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'normal');
+      const contact = [data.personalInfo.email, data.personalInfo.phone, data.personalInfo.address].filter(Boolean).join('  |  ');
+      if (contact) { doc.text(contact, lm, y); y += 5; }
+      if (data.personalInfo.linkedin) { doc.text(data.personalInfo.linkedin, lm, y); y += 5; }
+      y += 3;
+
+      function heading(text) {
+        doc.setFontSize(12); doc.setFont(undefined, 'bold');
+        doc.text(text, lm, y); y += 2;
+        doc.setDrawColor(26, 86, 219); doc.line(lm, y, 190, y); y += 5;
+        doc.setFontSize(10); doc.setFont(undefined, 'normal');
+      }
+
+      function checkPage() { if (y > 270) { doc.addPage(); y = 20; } }
+
+      if (data.summary) {
+        heading('Professional Summary');
+        const lines = doc.splitTextToSize(data.summary, 170);
+        doc.text(lines, lm, y); y += lines.length * 4.5 + 3; checkPage();
+      }
+
+      if (data.experience.length) {
+        heading('Work Experience');
+        data.experience.forEach(exp => {
+          doc.setFont(undefined, 'bold');
+          doc.text(`${exp.role}${exp.company ? ' — ' + exp.company : ''}`, lm, y); y += 4.5;
+          if (exp.dates) { doc.setFont(undefined, 'italic'); doc.text(exp.dates, lm, y); y += 4.5; }
+          doc.setFont(undefined, 'normal');
+          exp.bullets.forEach(b => {
+            checkPage();
+            const lines = doc.splitTextToSize('• ' + b, 165);
+            doc.text(lines, lm + 3, y); y += lines.length * 4.5;
+          });
+          y += 3; checkPage();
+        });
+      }
+
+      if (data.education.length) {
+        heading('Education');
+        data.education.forEach(edu => {
+          doc.setFont(undefined, 'bold');
+          doc.text(edu.institution || '', lm, y); y += 4.5;
+          doc.setFont(undefined, 'normal');
+          if (edu.degree) { doc.text(edu.degree, lm, y); y += 4.5; }
+          if (edu.dates) { doc.setFont(undefined, 'italic'); doc.text(edu.dates, lm, y); y += 4.5; }
+          y += 2; checkPage();
+        });
+      }
+
+      if (data.skills.length) {
+        heading('Skills');
+        const skillText = doc.splitTextToSize(data.skills.join('  •  '), 170);
+        doc.text(skillText, lm, y); y += skillText.length * 4.5 + 3; checkPage();
+      }
+
+      if (data.certifications.length) {
+        heading('Certifications');
+        data.certifications.forEach(c => { doc.text('• ' + c, lm, y); y += 4.5; checkPage(); });
+        y += 2;
+      }
+
+      if (data.languages.length) {
+        heading('Languages');
+        doc.text(data.languages.join('  •  '), lm, y);
+      }
+
+      doc.save(`${data.personalInfo.name || 'resume'}.pdf`);
+    }
+
+    // Check for scanned text from scan.html
+    if (window.location.hash === '#scanned') {
+      const text = localStorage.getItem('resumeforge_scanned_text');
+      if (text) {
+        localStorage.removeItem('resumeforge_scanned_text');
+        document.getElementById('rawText').value = text;
+        document.getElementById('rawTextBox').style.display = 'block';
+      }
+    }
+
+    function resetUI() {
+      document.getElementById('rawTextBox').style.display = 'none';
+      document.getElementById('parsedResult').style.display = 'none';
+      document.getElementById('progressBar').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
