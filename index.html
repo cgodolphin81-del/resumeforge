@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResumeForge — Free Professional Resume Builder | Create PDF Resumes Online</title>
+  <meta name="description" content="Build a professional resume in minutes. Free online resume builder with live preview, 3 templates, and instant PDF download. No signup required.">
+  <meta name="keywords" content="resume builder, cv builder, free resume maker, pdf resume, professional resume, online resume builder">
+  <meta property="og:title" content="ResumeForge — Free Professional Resume Builder">
+  <meta property="og:description" content="Create a stunning professional resume in minutes. Free, no signup, instant PDF download.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://resumeforge.dev/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Nav -->
+  <header class="navbar">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      ResumeForge
+    </a>
+    <nav>
+      <a href="/">Builder</a>
+      <a href="tips.html">Resume Tips</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Build Your Professional Resume</h1>
+    <p>Create a stunning, ATS-friendly resume in minutes. Choose a template, fill in your details, and download as PDF — completely free.</p>
+    <div class="badges">
+      <span class="badge">✓ 100% Free</span>
+      <span class="badge">✓ No Signup</span>
+      <span class="badge">✓ ATS-Friendly</span>
+      <span class="badge">✓ Instant PDF</span>
+    </div>
+  </section>
+
+  <!-- Builder -->
+  <main class="builder">
+    <!-- Form Panel -->
+    <div class="form-panel">
+      <div class="steps" id="steps-bar"></div>
+      <div id="form-sections"></div>
+    </div>
+
+    <!-- Preview Panel -->
+    <div class="preview-panel">
+      <div class="preview-header">
+        <h3>Live Preview</h3>
+        <div class="template-select">
+          <button data-template="classic" class="active">Classic</button>
+          <button data-template="modern">Modern</button>
+          <button data-template="minimal">Minimal</button>
+        </div>
+      </div>
+      <div class="preview-body">
+        <div id="resume-preview"></div>
+      </div>
+      <div class="export-bar">
+        <button class="btn btn-success btn-lg" id="export-pdf" style="flex:1">📄 Download PDF</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- SEO Content -->
+  <section style="max-width:820px;margin:0 auto;padding:2rem 1.5rem 3rem">
+    <h2 style="font-size:1.5rem;margin-bottom:1rem;color:var(--grey-800)">Why Use ResumeForge?</h2>
+    <p style="color:var(--grey-600);margin-bottom:1rem">ResumeForge is a completely free, browser-based resume builder that helps you create professional, ATS-optimized resumes in minutes. Unlike paid tools, there are no hidden fees, no watermarks, and no account required.</p>
+    <h3 style="margin-bottom:.5rem;color:var(--grey-700)">Features</h3>
+    <ul style="color:var(--grey-600);padding-left:1.5rem;margin-bottom:1.5rem">
+      <li><strong>Live Preview</strong> — See your resume update in real-time as you type</li>
+      <li><strong>3 Professional Templates</strong> — Classic, Modern, and Minimal designs</li>
+      <li><strong>Instant PDF Download</strong> — One-click export with clean typography</li>
+      <li><strong>ATS-Friendly</strong> — Proper formatting that passes applicant tracking systems</li>
+      <li><strong>Privacy First</strong> — All data stays in your browser. Nothing is uploaded.</li>
+    </ul>
+    <p style="color:var(--grey-500);font-size:.9rem">Need help writing your resume? Check out our <a href="tips.html">resume writing tips</a> for expert advice on crafting the perfect CV.</p>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2025 ResumeForge. Free forever. Your data never leaves your browser.</p>
+  </footer>
+
+  <script src="templates.js"></script>
+  <script src="builder.js"></script>
+</body>
+</html>
